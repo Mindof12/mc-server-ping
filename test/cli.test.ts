@@ -27,6 +27,15 @@ describe('mcping CLI', () => {
     expect(r.out).toMatch(/Latency:\s+\d+ ms/);
   });
 
+  it('strips terminal control sequences from server text', async () => {
+    const m = await javaMock({ status: { version: { name: 'v\u001b[2J', protocol: 1 }, description: 'hi\u001b]0;pwn\u0007there', players: { max: 1, online: 0 } } });
+    mocks.push(m);
+    const r = await cli(`127.0.0.1:${m.port}`);
+    expect(r.code).toBe(0);
+    expect(r.out).not.toMatch(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/);
+    expect(r.out).toContain('hi');
+  });
+
   it('prints JSON with --json', async () => {
     const m = await javaMock();
     mocks.push(m);

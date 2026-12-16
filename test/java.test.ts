@@ -74,6 +74,12 @@ describe('pingJava', () => {
     expect(r.players).toEqual({ online: 0, max: 0, sample: [] });
   });
 
+  it('drops a favicon that is not a data:image URL', async () => {
+    const mock = await start(javaMock({ status: { ...sampleStatus, favicon: 'http://evil.example/x.png' } }));
+    const r = await pingJava('127.0.0.1', { port: mock.port });
+    expect(r.favicon).toBeUndefined();
+  });
+
   it('keeps the raw status object', async () => {
     const mock = await start(javaMock({ status: { ...sampleStatus, extraField: 1 } }));
     const r = await pingJava('127.0.0.1', { port: mock.port });

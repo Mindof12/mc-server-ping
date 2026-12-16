@@ -102,7 +102,8 @@ export function pingBedrock(host: string, options: BedrockPingOptions = {}): Pro
       socket = sock;
       let sentAt = 0;
       sock.on('error', (err) => finish(new ConnectionError(`Socket error: ${err.message}`, { cause: err })));
-      sock.on('message', (msg) => {
+      sock.on('message', (msg, rinfo) => {
+        if (rinfo.port !== port || rinfo.address !== address) return;
         const latency = performance.now() - sentAt;
         try {
           finish(undefined, { ...parseUnconnectedPong(msg), host: parsed.host, port, latency });

@@ -63,8 +63,10 @@ export async function pingJava(host: string, options: JavaPingOptions = {}): Pro
     });
   } catch (err) {
     if (options.legacyFallback && err instanceof McPingError && (err.code === 'PROTOCOL' || err.code === 'CONNECTION')) {
+      const left = timeout - (Date.now() - started);
+      if (left <= 0) throw err;
       try {
-        const legacy = await pingLegacy(targetHost, { port: targetPort, timeout: remaining, signal });
+        const legacy = await pingLegacy(targetHost, { port: targetPort, timeout: left, signal });
         return legacyToJava(legacy);
       } catch {
         throw err;
@@ -245,7 +247,7 @@ function parseStatus(body: Buffer): Status {
       sample: parseSample(players.sample),
     },
     description: raw.description ?? '',
-    favicon: typeof raw.favicon === 'string' ? raw.favicon : undefined,
+    favicon: typeof raw.favicon === 'string' && raw.favicon.startsWith('data:image/') ? raw.favicon : undefined,
     enforcesSecureChat: typeof raw.enforcesSecureChat === 'boolean' ? raw.enforcesSecureChat : undefined,
     raw,
   };

@@ -106,13 +106,18 @@ export async function run(argv: string[], io: CliIo): Promise<number> {
 
 type AnyResult = Awaited<ReturnType<typeof pingJava | typeof pingLegacy | typeof pingBedrock>>;
 
+/** Replace terminal control characters (ESC, CSI, OSC, C0/C1, DEL) in server-supplied text. */
+export function sanitizeForTerminal(text: string): string {
+  return text.replace(/[\u0000-\u001f\u007f-\u009f]/g, '\uFFFD');
+}
+
 export function formatHuman(r: AnyResult): string {
   const lines: string[] = [];
-  const add = (k: string, v: string) => lines.push(`${(k + ':').padEnd(10)}${v}`);
+  const add = (k: string, v: string) => lines.push(`${(k + ':').padEnd(10)}${sanitizeForTerminal(v)}`);
   add('Server', `${r.host}:${r.port} (${r.edition})`);
   if (r.edition === 'java') {
     add('Version', `${r.version.name} (protocol ${r.version.protocol})`);
-    add('MOTD', flattenDescription(r.description).replace(/\n/g, ' | '));
+    add('MOTD', flattenDescription(r.description).replace(/\r?\n/g, ' | '));
     add('Players', `${r.players.online}/${r.players.max}`);
     if (r.players.sample.length > 0) add('Sample', r.players.sample.map((p) => p.name).join(', '));
     if (r.favicon) add('Favicon', `${Math.round((r.favicon.length * 3) / 4 / 1024 * 10) / 10} KiB data URL`);

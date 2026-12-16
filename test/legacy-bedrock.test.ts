@@ -88,6 +88,10 @@ describe('pingLegacy', () => {
     );
     await expect(pingLegacy('127.0.0.1', { port: mock.port, timeout: 500 })).rejects.toBeInstanceOf(ConnectionError);
   });
+  it('rejects blank numeric fields', () => {
+    expect(() => parseLegacyString('§1\u0000\u0000v\u0000m\u0000\u0000')).toThrow(ProtocolError);
+    expect(() => parseLegacyString('m§ §')).toThrow(ProtocolError);
+  });
   it('times out on a silent server', async () => {
     const mock = await start(listenTcp(() => undefined));
     await expect(pingLegacy('127.0.0.1', { port: mock.port, timeout: 100 })).rejects.toBeInstanceOf(TimeoutError);

@@ -6,8 +6,7 @@ import type { LegacyPingOptions, LegacyPingResult } from './types';
 import { resolvePort, resolveTimeout } from './util';
 
 const DEFAULT_PORT = 25565;
-/** The kick packet length is an unsigned short counting UTF-16 code units. */
-const MAX_CHARS = 0xffff;
+const INT = /^-?\d+$/;
 
 /** Bytes sent by clients 1.4 to 1.6: `0xFE 0x01`. */
 export const LEGACY_PING_REQUEST = Buffer.from([0xfe, 0x01]);
@@ -26,7 +25,7 @@ export function parseLegacyString(text: string): ParsedLegacy {
     const protocol = Number(parts[1]);
     const online = Number(parts[4]);
     const max = Number(parts[5]);
-    if (![protocol, online, max].every(Number.isInteger)) {
+    if (![parts[1], parts[4], parts[5]].every((p) => INT.test(p as string))) {
       throw new ProtocolError('Legacy response has non-numeric fields');
     }
     return {
@@ -42,7 +41,7 @@ export function parseLegacyString(text: string): ParsedLegacy {
   if (parts.length < 3) throw new ProtocolError('Unrecognised legacy response');
   const max = Number(parts[parts.length - 1]);
   const online = Number(parts[parts.length - 2]);
-  if (!Number.isInteger(online) || !Number.isInteger(max)) {
+  if (!INT.test(parts[parts.length - 1] as string) || !INT.test(parts[parts.length - 2] as string)) {
     throw new ProtocolError('Legacy response has non-numeric player counts');
   }
   return {
@@ -91,7 +90,6 @@ export function pingLegacy(host: string, options: LegacyPingOptions = {}): Promi
       if (buf[0] !== 0xff) return finish(new ProtocolError('Legacy response does not start with 0xFF'));
       if (buf.length < 3) return;
       const chars = buf.readUInt16BE(1);
-      if (chars > MAX_CHARS) return finish(new ProtocolError('Legacy response too long'));
       if (buf.length < 3 + chars * 2) return;
       const latency = performance.now() - sentAt;
       try {

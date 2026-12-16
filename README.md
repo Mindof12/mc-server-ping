@@ -139,7 +139,7 @@ Thin dispatcher: `edition` is `'java'` (default), `'legacy'` or `'bedrock'`.
 ## Limitations
 
 - Java status only; there is no login, query protocol (GS4) or RCON support.
-- Bedrock uses a single datagram with no retries, so a lost UDP packet shows up as a timeout. A malformed reply raises `ProtocolError` instead of being ignored.
+- Bedrock uses a single datagram with no retries, so a lost UDP packet shows up as a timeout. Datagrams from any other address or port are ignored; a malformed reply from the target raises `ProtocolError`. Note: `favicon` is only returned if it is a `data:image/` URL.
 - The legacy ping does not send the 1.6 plugin-message extension, only `0xFE 0x01`.
 - IPv6 is supported for connecting; SRV records are only queried for hostnames.
 - The description is returned raw. `flattenDescription` handles `text`, `extra` and `translate` keys but does not resolve translation strings.

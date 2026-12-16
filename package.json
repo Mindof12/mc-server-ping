@@ -2,25 +2,56 @@
   "name": "mc-ping-kit",
   "version": "0.1.0",
   "description": "Zero-dependency Minecraft server status library and CLI: Java (modern + legacy) and Bedrock pings, SRV lookup, typed results and errors.",
-  "keywords": ["minecraft", "server-list-ping", "slp", "status", "ping", "bedrock", "raknet", "srv", "cli", "typescript"],
+  "keywords": [
+    "minecraft",
+    "server-list-ping",
+    "slp",
+    "status",
+    "ping",
+    "bedrock",
+    "raknet",
+    "srv",
+    "cli",
+    "typescript"
+  ],
   "author": "Mindof12",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/Mindof12/mc-server-ping.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mindof12/mc-server-ping.git"
+  },
   "homepage": "https://github.com/Mindof12/mc-server-ping#readme",
-  "bugs": { "url": "https://github.com/Mindof12/mc-server-ping/issues" },
+  "bugs": {
+    "url": "https://github.com/Mindof12/mc-server-ping/issues"
+  },
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": { "types": "./dist/index.d.mts", "default": "./dist/index.mjs" },
-      "require": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
     },
     "./package.json": "./package.json"
   },
-  "bin": { "mcping": "./dist/cli.js" },
-  "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
-  "engines": { "node": ">=18" },
+  "bin": {
+    "mcping": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18.3"
+  },
   "sideEffects": false,
   "scripts": {
     "build": "tsup",
@@ -32,6 +63,6 @@
     "@types/node": "^20.14.0",
     "tsup": "^8.3.0",
     "typescript": "^5.6.0",
-    "vitest": "^2.1.0"
+    "vitest": "^3.2.7"
   }
 }
